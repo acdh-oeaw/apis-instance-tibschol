@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from apis_acdhch_default_settings.settings import *
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -23,6 +25,7 @@ EXTRA_APPS = [
     "apis_core.uris",
     "apis_core.documentation",
     "apis_advanced_search",
+    "bakery",
 ]
 
 for app in EXTRA_APPS:
@@ -68,6 +71,19 @@ MIDDLEWARE += [
 GIT_REPOSITORY_URL = "https://github.com/acdh-oeaw/apis-instance-tibschol"
 APIS_ANON_VIEWS_ALLOWED = False
 EXPORT_FORMATS = ("csv", "xlsx")
+# Static archive (django-bakery). Build with: python manage.py build
+# See docs/static-archive/README.md.
+BUILD_DIR = str(Path(__file__).resolve().parents[2] / "build" / "static_archive")
+BAKERY_VIEWS = [
+    "apis_ontology.static_archive.views.StaticPagesArchive",
+    "apis_ontology.static_archive.views.EntityListsArchive",
+    "apis_ontology.static_archive.views.EntityDetailsArchive",
+    "apis_ontology.static_archive.views.ExcerptsArchive",
+]
+# The live site hides content from anonymous visitors. The archive build
+# enables anonymous views for its own run only. See docs/static-archive/DECISIONS.md (D1).
+STATIC_ARCHIVE_ALLOW_ANONYMOUS = True
+
 DJANGO_TABLES2_TEMPLATE = "django_tables2/bootstrap5-responsive.html"
 DJANGO_TABLES2_TABLE_ATTRS = {
     "class": "table table-striped table-hover",

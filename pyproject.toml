@@ -21,6 +21,7 @@ dependencies = [
     "django-tables2==2.8",
     "pyewts @ git+https://github.com/gythaogg/pyewts.git",
     "apis-advanced-search>=0.0.13",
+    "django-bakery==0.14.0",
 ]
 
 [project.optional-dependencies]

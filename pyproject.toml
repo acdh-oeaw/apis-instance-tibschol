@@ -22,7 +22,11 @@ dependencies = [
     "pyewts @ git+https://github.com/gythaogg/pyewts.git",
     "apis-advanced-search>=0.0.13",
     "django-bakery==0.14.0",
+    "apis-static-archive",
 ]
+
+[tool.uv.sources]
+apis-static-archive = { path = "../../apis-static-archive", editable = true }
 
 [project.optional-dependencies]
 dev = [
@@ -33,7 +37,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["apis_ontology", "apis_static_archive"]
+packages = ["apis_ontology"]
 
 [build-system]
 requires = ["hatchling"]

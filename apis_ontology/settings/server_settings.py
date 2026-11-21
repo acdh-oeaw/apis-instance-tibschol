@@ -1,4 +1,4 @@
-from pathlib import Path
+import os
 
 from apis_acdhch_default_settings.settings import *
 
@@ -75,12 +75,15 @@ EXPORT_FORMATS = ("csv", "xlsx")
 # Static archive (apis_static_archive, built on django-bakery).
 # Build with: python manage.py build. Check with: python manage.py check_static_archive
 # See apis_static_archive/README.md.
-BUILD_DIR = str(Path(__file__).resolve().parents[2] / "build" / "static_archive")
+# Static archive output: build/static_archive under the directory the command runs
+# from. Override per run with: manage.py build --build-dir <path>
+# (Not BASE_DIR, which apis-core sets to the installed package directory in .venv.)
+BUILD_DIR = os.path.join(os.getcwd(), "build", "static_archive")
 BAKERY_VIEWS = [
     "apis_static_archive.views.StaticPagesArchive",
     "apis_static_archive.views.EntityListsArchive",
     "apis_static_archive.views.EntityDetailsArchive",
-    "apis_static_archive.views.ExcerptsArchive",
+    "apis_ontology.static_archive.ExcerptsArchive",
 ]
 # The live site hides content from anonymous visitors. The archive build
 # enables anonymous views for its own run only (see apis_static_archive/README.md).
@@ -88,11 +91,6 @@ STATIC_ARCHIVE_ALLOW_ANONYMOUS = True
 STATIC_ARCHIVE_STATIC_ROUTES = ["/", "/imprint/", "/apis/datamodel/"]
 STATIC_ARCHIVE_JSON_ROUTES = {
     "/apis/export-relations-json/": "/apis/export-relations-json.json",
-}
-STATIC_ARCHIVE_EXCERPTS = {
-    "model": "apis_ontology.Excerpts",
-    "url_name": "excerpts_view",
-    "render_style": "tei",
 }
 
 DJANGO_TABLES2_TEMPLATE = "django_tables2/bootstrap5-responsive.html"

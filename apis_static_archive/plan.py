@@ -10,7 +10,6 @@ Project-specific routes are read from settings (see README.md):
 
 - ``STATIC_ARCHIVE_STATIC_ROUTES``: read-only pages outside the generic views
 - ``STATIC_ARCHIVE_JSON_ROUTES``: routes that return JSON, mapped to a file name
-- ``STATIC_ARCHIVE_EXCERPTS``: per-object JSON fetched by the browser
 """
 
 from __future__ import annotations
@@ -21,7 +20,6 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from apis_core.apis_entities.utils import get_entity_classes
 from apis_core.relations.models import Relation
 from apis_core.relations.utils import relation_content_types
-from django.apps import apps
 from django.conf import settings
 from django.urls import reverse
 
@@ -36,7 +34,6 @@ class ArchivePlan:
     models: list[type] = field(default_factory=list)
     list_routes: list[str] = field(default_factory=list)
     detail_routes: list[str] = field(default_factory=list)
-    excerpt_routes: list[str] = field(default_factory=list)
     static_routes: list[str] = field(default_factory=list)
     # route -> file path (relative to BUILD_DIR), for routes that return JSON.
     # The static host cannot serve ``/x/`` as ``x.json``, so the name is fixed.
@@ -68,20 +65,6 @@ def build_plan() -> ArchivePlan:
             plan.detail_routes.append(
                 reverse("apis_core:generic:detail", args=[model, pk])
             )
-
-    excerpts = getattr(settings, "STATIC_ARCHIVE_EXCERPTS", None)
-    if excerpts:
-        # The model must have an ``xml_id`` field, which is the URL argument.
-        excerpt_model = apps.get_model(excerpts["model"])
-        url_name = excerpts["url_name"]
-        render_style = excerpts.get("render_style", "tei")
-        for xml_id in excerpt_model.objects.order_by("xml_id").values_list(
-            "xml_id", flat=True
-        ):
-            if "/" in xml_id:
-                # The browser fetches this route; the URL pattern cannot carry a slash.
-                continue
-            plan.excerpt_routes.append(reverse(url_name, args=[xml_id, render_style]))
     return plan
 
 

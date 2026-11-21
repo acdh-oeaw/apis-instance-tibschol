@@ -18,25 +18,24 @@ INSTALLED_APPS += ["bakery", "apis_static_archive"]
 ## Build and check
 
 ```sh
-python manage.py build                    # writes BUILD_DIR
+python manage.py build                    # deletes and rebuilds BUILD_DIR, no warning
 python manage.py check_static_archive     # fails if any internal link has no file
 python -m http.server -d build/static_archive 8000
 ```
 
 The build clears `BUILD_DIR` and writes, in order: the static pages, every list page
-(including `page/N/`), every detail page for each archived model, and the excerpt files.
-It reads the database and does not write to it.
+(including `page/N/`), and every detail page for each archived model. It reads the database
+and does not write to it.
 
 ## Settings
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `BUILD_DIR` | (required) | Output folder |
-| `BAKERY_VIEWS` | (required) | Set to the four classes in `apis_static_archive.views` |
+| `BUILD_DIR` | `build/static_archive` under the current directory | Output folder. Read by django-bakery, so the name cannot change. Override per run with `--build-dir`. |
+| `BAKERY_VIEWS` | (required) | The build classes to run (see below). Read by django-bakery, so the name cannot change. |
 | `STATIC_ARCHIVE_ALLOW_ANONYMOUS` | `True` | Enable anonymous views for the build run only |
 | `STATIC_ARCHIVE_STATIC_ROUTES` | `["/"]` | Read-only pages outside the generic views to archive |
 | `STATIC_ARCHIVE_JSON_ROUTES` | `{}` | JSON routes, mapped to the file they are written to |
-| `STATIC_ARCHIVE_EXCERPTS` | `None` | Per-object JSON that the front end fetches: `{"model", "url_name", "render_style"}`. `model` is an `app_label.Model` with an `xml_id` field. |
 
 Example:
 
@@ -45,13 +44,36 @@ BAKERY_VIEWS = [
     "apis_static_archive.views.StaticPagesArchive",
     "apis_static_archive.views.EntityListsArchive",
     "apis_static_archive.views.EntityDetailsArchive",
-    "apis_static_archive.views.ExcerptsArchive",
 ]
 BUILD_DIR = "/path/to/build/static_archive"
-STATIC_ARCHIVE_STATIC_ROUTES = ["/", "/imprint/"]
-STATIC_ARCHIVE_JSON_ROUTES = {"/apis/export-relations-json/": "/apis/export-relations-json.json"}
-STATIC_ARCHIVE_EXCERPTS = None  # or the dict shown in the table above
+STATIC_ARCHIVE_STATIC_ROUTES = ["/", "/about/"]
+STATIC_ARCHIVE_JSON_ROUTES = {"/export/items/": "/export/items.json"}
 ```
+
+## Project-specific output
+
+Anything a project needs beyond the generic pages (for example, data that its front end
+fetches) goes in the project's own code, not in this app. Subclass `ArchiveBuilder`, implement
+`build()`, and add the class to `BAKERY_VIEWS`:
+
+```python
+# apis_ontology/static_archive.py
+from apis_static_archive.views import ArchiveBuilder
+from apis_ontology.models import YourModelName
+
+class YourModelNameArchive(ArchiveBuilder):
+    def build(self):
+        for pk in YourModelName.objects.values_list("pk", flat=True):
+            body = self.render_page(f"/your-route/{pk}/")
+            if body is not None:
+                self.write_raw(f"your-route/{pk}.json", body)
+
+# settings
+BAKERY_VIEWS = [..., "apis_ontology.static_archive.YourModelNameArchive"]
+```
+
+`render_page(route)` returns the body of a 200 response, or `None` (and records a skip).
+`write_raw(path, body)` writes a file under `BUILD_DIR`.
 
 ## What is archived
 

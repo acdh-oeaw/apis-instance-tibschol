@@ -7,7 +7,9 @@ Each class in ``settings.BAKERY_VIEWS`` writes one part of the archive:
   JSON files in ``STATIC_ARCHIVE_JSON_ROUTES``
 - ``EntityListsArchive``: every list page, with its ``?page=N`` pages
 - ``EntityDetailsArchive``: every detail page
-- ``ExcerptsArchive``: the per-object JSON set in ``STATIC_ARCHIVE_EXCERPTS``
+
+Projects add their own classes (for example, for project-only JSON) by listing
+them in ``BAKERY_VIEWS``. They subclass ``ArchiveBuilder`` and implement ``build()``.
 
 Bakery's build command calls ``build_method()`` on each. Pages are rendered by
 ``render.render_route`` (which runs apis-core's own views), then passed through
@@ -131,11 +133,3 @@ class EntityDetailsArchive(ArchiveBuilder):
             self.write_html(url, rewrite_html(body, url, routing))
 
 
-class ExcerptsArchive(ArchiveBuilder):
-    def build(self) -> None:
-        for route in build_plan().excerpt_routes:
-            body = self.render_page(route)
-            if body is not None:
-                # Routed with a trailing slash, but the browser fetches it without
-                # one (see the excerpt viewer script), so the file is stored without it.
-                self.write_raw(route.strip("/"), body)

@@ -12,8 +12,15 @@ class Command(BaseCommand):
         "points to a file. Run after `manage.py build`."
     )
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--build-dir",
+            default="",
+            help="The archive folder to check. Defaults to settings.BUILD_DIR.",
+        )
+
     def handle(self, *args, **options):
-        build_dir = Path(settings.BUILD_DIR)
+        build_dir = Path(options["build_dir"] or settings.BUILD_DIR).resolve()
         if not build_dir.is_dir():
             raise CommandError(
                 f"No archive at {build_dir}. Run `manage.py build` first."

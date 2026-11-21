@@ -5,11 +5,11 @@ from django.test import SimpleTestCase
 from apis_static_archive.plan import ArchivePlan, ArchiveRouting
 from apis_static_archive.rewrite import pagination_max, rewrite_html
 
-LIST = "/apis/apis_ontology.person/"
-DETAIL = "/apis/apis_ontology.person/5"
-DETAIL_URL = "/apis/apis_ontology.person/5/"
-STATIC_ROUTES = ["/", "/imprint/", "/apis/datamodel/"]
-JSON_ROUTES = {"/apis/export-relations-json/": "/apis/export-relations-json.json"}
+LIST = "/apis/example.thing/"
+DETAIL = "/apis/example.thing/5"
+DETAIL_URL = "/apis/example.thing/5/"
+STATIC_ROUTES = ["/", "/imprint/", "/about/"]
+JSON_ROUTES = {"/export/items/": "/export/items.json"}
 
 
 def make_routing(list_max_page: int = 3) -> ArchiveRouting:
@@ -50,19 +50,19 @@ class ArchiveRoutingTests(SimpleTestCase):
         routing = make_routing()
         self.assertIsNone(routing.static_url_for("/accounts/login/", LIST))
         self.assertIsNone(
-            routing.static_url_for("/apis/apis_ontology.person/5/delete/", LIST)
+            routing.static_url_for("/apis/example.thing/5/delete/", LIST)
         )
 
     def test_external_links_are_kept(self):
         routing = make_routing()
-        url = "https://www.rkts.org/rkts1/pages/detail.html?id=K12"
+        url = "https://example.org/detail.html?id=1"
         self.assertEqual(routing.static_url_for(url, LIST), url)
 
     def test_json_route_maps_to_a_file(self):
         routing = make_routing()
         self.assertEqual(
-            routing.static_url_for("/apis/export-relations-json/", "/"),
-            "/apis/export-relations-json.json",
+            routing.static_url_for("/export/items/", "/"),
+            "/export/items.json",
         )
 
     def test_json_route_without_trailing_slash_maps_to_a_file(self):
@@ -77,8 +77,8 @@ class ArchiveRoutingTests(SimpleTestCase):
     def test_fragments_are_kept(self):
         routing = make_routing()
         self.assertEqual(
-            routing.static_url_for("/apis/datamodel/#place", "/"),
-            "/apis/datamodel/#place",
+            routing.static_url_for("/about/#section", "/"),
+            "/about/#section",
         )
 
 
@@ -126,7 +126,7 @@ class RewriteHtmlTests(SimpleTestCase):
         self.assertIn(f'href="{DETAIL_URL}"', out)
 
     def test_non_ascii_text_survives_rewriting(self):
-        # A title with an en dash, declared as UTF-8 after the title (as in base.html).
+        # A title with an en dash, declared as UTF-8 after the title (as in a base template).
         html = (
             "<!doctype html><html><head><title>11th–13th c.</title>"
             '<meta charset="utf-8"></head><body></body></html>'

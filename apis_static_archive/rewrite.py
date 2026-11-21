@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 
 import lxml.html
 
-from apis_ontology.static_archive.plan import ArchiveRouting, canonical
+from apis_static_archive.plan import ArchiveRouting, canonical
 
 
 def parse(html: bytes) -> lxml.html.HtmlElement:

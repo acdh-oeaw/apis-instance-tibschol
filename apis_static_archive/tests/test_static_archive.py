@@ -2,16 +2,24 @@
 
 from django.test import SimpleTestCase
 
-from apis_ontology.static_archive.plan import ArchivePlan, ArchiveRouting
-from apis_ontology.static_archive.rewrite import pagination_max, rewrite_html
+from apis_static_archive.plan import ArchivePlan, ArchiveRouting
+from apis_static_archive.rewrite import pagination_max, rewrite_html
 
 LIST = "/apis/apis_ontology.person/"
 DETAIL = "/apis/apis_ontology.person/5"
 DETAIL_URL = "/apis/apis_ontology.person/5/"
+STATIC_ROUTES = ["/", "/imprint/", "/apis/datamodel/"]
+JSON_ROUTES = {"/apis/export-relations-json/": "/apis/export-relations-json.json"}
 
 
 def make_routing(list_max_page: int = 3) -> ArchiveRouting:
-    routing = ArchiveRouting(ArchivePlan(list_routes=[LIST], detail_routes=[DETAIL]))
+    plan = ArchivePlan(
+        list_routes=[LIST],
+        detail_routes=[DETAIL],
+        static_routes=STATIC_ROUTES,
+        json_routes=JSON_ROUTES,
+    )
+    routing = ArchiveRouting(plan)
     routing.list_max_page[LIST] = list_max_page
     return routing
 
@@ -50,11 +58,20 @@ class ArchiveRoutingTests(SimpleTestCase):
         url = "https://www.rkts.org/rkts1/pages/detail.html?id=K12"
         self.assertEqual(routing.static_url_for(url, LIST), url)
 
-    def test_export_json_maps_to_a_file(self):
+    def test_json_route_maps_to_a_file(self):
         routing = make_routing()
         self.assertEqual(
             routing.static_url_for("/apis/export-relations-json/", "/"),
             "/apis/export-relations-json.json",
+        )
+
+    def test_json_route_without_trailing_slash_maps_to_a_file(self):
+        routing = ArchiveRouting(
+            ArchivePlan(json_routes={"/data/relations": "data/relations.json"})
+        )
+        self.assertEqual(
+            routing.static_url_for("/data/relations/", "/"),
+            "/data/relations.json",
         )
 
     def test_fragments_are_kept(self):

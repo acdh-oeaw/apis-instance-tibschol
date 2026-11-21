@@ -26,6 +26,7 @@ EXTRA_APPS = [
     "apis_core.documentation",
     "apis_advanced_search",
     "bakery",
+    "apis_static_archive",
 ]
 
 for app in EXTRA_APPS:
@@ -71,18 +72,28 @@ MIDDLEWARE += [
 GIT_REPOSITORY_URL = "https://github.com/acdh-oeaw/apis-instance-tibschol"
 APIS_ANON_VIEWS_ALLOWED = False
 EXPORT_FORMATS = ("csv", "xlsx")
-# Static archive (django-bakery). Build with: python manage.py build
-# See docs/static-archive/README.md.
+# Static archive (apis_static_archive, built on django-bakery).
+# Build with: python manage.py build. Check with: python manage.py check_static_archive
+# See apis_static_archive/README.md.
 BUILD_DIR = str(Path(__file__).resolve().parents[2] / "build" / "static_archive")
 BAKERY_VIEWS = [
-    "apis_ontology.static_archive.views.StaticPagesArchive",
-    "apis_ontology.static_archive.views.EntityListsArchive",
-    "apis_ontology.static_archive.views.EntityDetailsArchive",
-    "apis_ontology.static_archive.views.ExcerptsArchive",
+    "apis_static_archive.views.StaticPagesArchive",
+    "apis_static_archive.views.EntityListsArchive",
+    "apis_static_archive.views.EntityDetailsArchive",
+    "apis_static_archive.views.ExcerptsArchive",
 ]
 # The live site hides content from anonymous visitors. The archive build
-# enables anonymous views for its own run only. See docs/static-archive/DECISIONS.md (D1).
+# enables anonymous views for its own run only (see apis_static_archive/README.md).
 STATIC_ARCHIVE_ALLOW_ANONYMOUS = True
+STATIC_ARCHIVE_STATIC_ROUTES = ["/", "/imprint/", "/apis/datamodel/"]
+STATIC_ARCHIVE_JSON_ROUTES = {
+    "/apis/export-relations-json/": "/apis/export-relations-json.json",
+}
+STATIC_ARCHIVE_EXCERPTS = {
+    "model": "apis_ontology.Excerpts",
+    "url_name": "excerpts_view",
+    "render_style": "tei",
+}
 
 DJANGO_TABLES2_TEMPLATE = "django_tables2/bootstrap5-responsive.html"
 DJANGO_TABLES2_TABLE_ATTRS = {

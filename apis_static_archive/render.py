@@ -27,7 +27,7 @@ def archive_visibility() -> Iterator[None]:
     The live site hides everything from anonymous visitors unless
     ``APIS_ANON_VIEWS_ALLOWED`` is true. The archive is meant to show what
     is public, so the build enables it for its own run only. The setting in
-    the live configuration is not changed. See docs/static-archive/DECISIONS.md (D1).
+    the live configuration is not changed. See README.md (Visibility).
     """
     if getattr(settings, "STATIC_ARCHIVE_ALLOW_ANONYMOUS", True):
         with override_settings(APIS_ANON_VIEWS_ALLOWED=True):

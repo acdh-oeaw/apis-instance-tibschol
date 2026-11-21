@@ -33,7 +33,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["apis_ontology"]
+packages = ["apis_ontology", "apis_static_archive"]
 
 [build-system]
 requires = ["hatchling"]

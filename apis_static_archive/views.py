@@ -3,10 +3,11 @@ Buildable views for django-bakery's ``build`` command.
 
 Each class in ``settings.BAKERY_VIEWS`` writes one part of the archive:
 
-- ``StaticPagesArchive``: home, imprint, data model, relations JSON
+- ``StaticPagesArchive``: the pages in ``STATIC_ARCHIVE_STATIC_ROUTES`` and the
+  JSON files in ``STATIC_ARCHIVE_JSON_ROUTES``
 - ``EntityListsArchive``: every list page, with its ``?page=N`` pages
 - ``EntityDetailsArchive``: every detail page
-- ``ExcerptsArchive``: the excerpt JSON that the TEI viewer fetches
+- ``ExcerptsArchive``: the per-object JSON set in ``STATIC_ARCHIVE_EXCERPTS``
 
 Bakery's build command calls ``build_method()`` on each. Pages are rendered by
 ``render.render_route`` (which runs apis-core's own views), then passed through
@@ -19,15 +20,9 @@ import logging
 
 from bakery.views import BuildableMixin
 
-from apis_ontology.static_archive.plan import (
-    JSON_ROUTES,
-    STATIC_ROUTES,
-    ArchiveRouting,
-    build_plan,
-    canonical,
-)
-from apis_ontology.static_archive.render import archive_visibility, render_route
-from apis_ontology.static_archive.rewrite import pagination_max, rewrite_html
+from apis_static_archive.plan import ArchiveRouting, build_plan, canonical
+from apis_static_archive.render import archive_visibility, render_route
+from apis_static_archive.rewrite import pagination_max, rewrite_html
 
 logger = logging.getLogger(__name__)
 
@@ -87,15 +82,16 @@ class ArchiveBuilder(BuildableMixin):
 
 class StaticPagesArchive(ArchiveBuilder):
     def build(self) -> None:
-        routing = ArchiveRouting(build_plan())
-        for route in STATIC_ROUTES:
+        plan = build_plan()
+        routing = ArchiveRouting(plan)
+        for route in plan.static_routes:
             body = self.render_page(route)
             if body is None:
                 continue
             url = canonical(route)
             self.write_html(url, rewrite_html(body, url, routing))
 
-        for route, target in JSON_ROUTES.items():
+        for route, target in plan.json_routes.items():
             body = self.render_page(route)
             if body is not None:
                 self.write_raw(target.lstrip("/"), body)
@@ -141,5 +137,5 @@ class ExcerptsArchive(ArchiveBuilder):
             body = self.render_page(route)
             if body is not None:
                 # Routed with a trailing slash, but the browser fetches it without
-                # one (see render_tei.js), so the file is stored without it.
+                # one (see the excerpt viewer script), so the file is stored without it.
                 self.write_raw(route.strip("/"), body)

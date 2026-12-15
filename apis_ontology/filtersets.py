@@ -7,6 +7,7 @@ from django.apps import apps
 from django.db import models
 from django_interval.fields import FuzzyDateParserField
 from django_interval.filters import YearIntervalRangeFilter
+from django.db.models.functions import Cast
 
 from apis_ontology.forms import (
     PersonSearchForm,
@@ -197,12 +198,17 @@ class PlaceFilterSet(TibScholEntityMixinFilterSet):
     def custom_name_search(self, queryset, name, value):
         name_query = (
             models.Q(label__unaccent__icontains=value)
-            | models.Q(alternative_names__unaccent__icontains=value)
+            | models.Q(alternative_names_text__unaccent__icontains=value)
             | models.Q(tibetan_transliteration__icontains=value)
         )
         if value.isdigit():
             name_query = name_query | models.Q(pk=int(value))
-        return queryset.filter(name_query)
+        return queryset.alias(
+            alternative_names_text=Cast(
+                "alternative_names",
+                output_field=models.TextField(),
+            )
+        ).filter(name_query)
 
 
 class PersonFilterSet(TibScholEntityMixinFilterSet):
@@ -224,12 +230,19 @@ class PersonFilterSet(TibScholEntityMixinFilterSet):
     def custom_name_search(self, queryset, name, value):
         name_query = (
             models.Q(name__unaccent__icontains=value)
-            | models.Q(alternative_names__unaccent__icontains=value)
-            | models.Q(tibetan_transliteration__icontains=value)
+            | models.Q(tibetan_transliteration__unaccent__icontains=value)
+            | models.Q(alternative_names_text__unaccent__icontains=value)
         )
+
         if value.isdigit():
             name_query = name_query | models.Q(pk=int(value))
-        return queryset.filter(name_query)
+
+        return queryset.alias(
+            alternative_names_text=Cast(
+                "alternative_names",
+                output_field=models.TextField(),
+            )
+        ).filter(name_query)
 
 
 class WorkFilterSet(TibScholEntityMixinFilterSet):
@@ -252,12 +265,17 @@ class WorkFilterSet(TibScholEntityMixinFilterSet):
     def custom_name_search(self, queryset, name, value):
         name_query = (
             models.Q(name__unaccent__icontains=value)
-            | models.Q(alternative_names__unaccent__icontains=value)
+            | models.Q(alternative_names_text__unaccent__icontains=value)
             | models.Q(tibetan_transliteration__icontains=value)
         )
         if value.isdigit():
             name_query = name_query | models.Q(pk=int(value))
-        return queryset.filter(name_query)
+        return queryset.alias(
+            alternative_names_text=Cast(
+                "alternative_names",
+                output_field=models.TextField(),
+            )
+        ).filter(name_query)
 
 
 class InstanceFilterSet(TibScholEntityMixinFilterSet):
@@ -282,13 +300,18 @@ class InstanceFilterSet(TibScholEntityMixinFilterSet):
     def custom_name_search(self, queryset, name, value):
         name_query = (
             models.Q(name__unaccent__icontains=value)
-            | models.Q(alternative_names__unaccent__icontains=value)
+            | models.Q(alternative_names_text__unaccent__icontains=value)
             | models.Q(tibschol_ref__icontains=value)
             | models.Q(tibetan_transliteration__icontains=value)
         )
         if value.isdigit():
             name_query = name_query | models.Q(pk=int(value))
-        return queryset.filter(name_query)
+        return queryset.alias(
+            alternative_names_text=Cast(
+                "alternative_names",
+                output_field=models.TextField(),
+            )
+        ).filter(name_query)
 
 
 class OtherModelsFilterSet(EntityFilterSet):

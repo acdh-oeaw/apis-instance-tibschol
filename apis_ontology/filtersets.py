@@ -1,4 +1,4 @@
-from apis_core.apis_entities.filtersets import AbstractEntityFilterSet
+from apis_core.entities.filtersets import EntityFilterSet
 import django_filters
 from apis_core.apis_entities.models import RootObject
 from apis_core.relations.filtersets import RelationFilterSet
@@ -77,8 +77,8 @@ def filter_related_entity(queryset, name, value):
     return queryset
 
 
-class LegacyStuffMixinFilterSet(AbstractEntityFilterSet):
-    class Meta(AbstractEntityFilterSet.Meta):
+class LegacyStuffMixinFilterSet(EntityFilterSet):
+    class Meta(EntityFilterSet.Meta):
         exclude = ABSTRACT_ENTITY_FILTERS_EXCLUDE
         filter_overrides = {
             models.CharField: {
@@ -124,10 +124,8 @@ class TibScholRelationMixinFilterSet(RelationFilterSet):
             FuzzyDateParserField: {"filter_class": YearIntervalRangeFilter},
         }
 
-
     notes_or_refs = django_filters.CharFilter(
-        label="References contain",
-        method="filter_notes_or_refs"
+        label="References contain", method="filter_notes_or_refs"
     )
 
     def filter_notes_or_refs(self, queryset, name, value):
@@ -144,8 +142,8 @@ class TibScholRelationMixinFilterSet(RelationFilterSet):
         self.filters.pop("search", None)  # safely remove the search filter
 
 
-class TibScholEntityMixinFilterSet(AbstractEntityFilterSet):
-    class Meta(AbstractEntityFilterSet.Meta):
+class TibScholEntityMixinFilterSet(EntityFilterSet):
+    class Meta(EntityFilterSet.Meta):
         filter_overrides = {
             models.CharField: {
                 "filter_class": django_filters.CharFilter,
@@ -293,8 +291,8 @@ class InstanceFilterSet(TibScholEntityMixinFilterSet):
         return queryset.filter(name_query)
 
 
-class OtherModelsFilterSet(AbstractEntityFilterSet):
-    class Meta(AbstractEntityFilterSet.Meta):
+class OtherModelsFilterSet(EntityFilterSet):
+    class Meta(EntityFilterSet.Meta):
         filter_overrides = {
             models.CharField: {
                 "filter_class": django_filters.CharFilter,
